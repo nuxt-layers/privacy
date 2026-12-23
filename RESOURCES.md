@@ -89,7 +89,7 @@ The governing architecture resources catalogue maintains authoritative legal, te
 
 ## Coordinated target-contract adoption
 
-Accepted default-branch references above remain normative. The following links identify the exact reviewed publication commits, or the pending target revision where owner adoption is outstanding. This is documentation provenance, not package release, implementation acceptance or deployment evidence. Theme Manager #50 awaits the required `quality` status check; Storage #19 and Policy #2 await their own coordinated prerequisite publication. A pending target can guide independent mocks, but does not authorise production use.
+Accepted default-branch references above remain normative. The following links identify the exact reviewed owner publication commits. This is documentation provenance, not package release, implementation acceptance or deployment evidence. All coordinated Privacy-facing source contracts are published. Theme Manager #50 is excluded from this reconciliation: the existing accepted SemanticPresentationTheme compatibility 1 contract already supplies Privacy's optional presentation interface, without managed-theme administration. Its additive clarification is not an implementation or consumption prerequisite. The local configuration is provisioned and maintained using the shared repository resources above; before a package manifest exists, ADR-0013 requires the intended profile record from the accepted catalogue rather than an artificial package manifest. Manifest-backed synchronisation and runtime verification follow at the first authorised implementation synchronisation.
 
 | Owner | Pull request | Adoption status and reconciled source |
 |---|---|---|
@@ -101,9 +101,9 @@ Accepted default-branch references above remain normative. The following links i
 | scheduler | [#4](https://github.com/nuxt-layers/scheduler/pull/4) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/scheduler/blob/6fdab8ab9358d27ce79b95910d1a029bcf89f337/CONTRACT.md) |
 | notifications | [#1](https://github.com/nuxt-layers/notifications/pull/1) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/notifications/blob/cf7b992bcedc0bee69625314eefbcefd53c67208/CONTRACT.md) |
 | integrations | [#2](https://github.com/nuxt-layers/integrations/pull/2) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/integrations/blob/5f1ff5fabaf8bf37da7c778a80fca695dd8014b1/CONTRACT.md) |
-| storage | [#19](https://github.com/nuxt-layers/storage/pull/19) | Pending — [CONTRACT.md](https://github.com/nuxt-layers/storage/blob/6759cfe4e167fffcf9711ce0b349d09568433f03/CONTRACT.md) |
+| storage | [#19](https://github.com/nuxt-layers/storage/pull/19) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/storage/blob/9ca866cc85b4eea2ec3ea986dc648aee8ab299a6/CONTRACT.md) |
 | mailer | [#2](https://github.com/nuxt-layers/mailer/pull/2) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/mailer/blob/35a237841bf57a07fc784c70c18a13edbd3fdb5f/CONTRACT.md) |
 | observability | [#1](https://github.com/nuxt-layers/observability/pull/1) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/observability/blob/768a6525238c071642f1586bf3625da088830cb8/CONTRACT.md) |
-| theme-manager | [#50](https://github.com/nuxt-layers/theme-manager/pull/50) | Pending — [CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/752f2f2aa70f702269f14514d43922a9b1c66710/CONTRACT.md) |
+| theme-manager | [#50](https://github.com/nuxt-layers/theme-manager/pull/50) | Published existing compatibility 1 — [CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/0decbacb1c8566ab4e1f9d0b784a27bf4c47115e/CONTRACT.md); clarification excluded |
 | ui | [#14](https://github.com/nuxt-layers/ui/pull/14) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/ui/blob/3855d57701297734359c35ec94e9e8b8e4d1467d/CONTRACT.md) |
-| policy | [#2](https://github.com/nuxt-layers/policy/pull/2) | Pending — [CONTRACT.md](https://github.com/nuxt-layers/policy/blob/aa772b2f9f05d7149dd664a1b63993c431de239da55508621caa541c66725500/CONTRACT.md) — conditional source custodian only |
+| policy | [#2](https://github.com/nuxt-layers/policy/pull/2) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/policy/blob/f89f7748210ede3f737f45e49245e6b28bf222df6c4d452cd2927fafdbddb4c3/CONTRACT.md) — conditional source custodian only |

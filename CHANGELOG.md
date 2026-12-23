@@ -13,6 +13,6 @@
 
 - Reconciled all previously identified Privacy-facing provider contract definition gaps in the coordinated owning repository proposals; aligned interface versions and exact qualified scope, procedure, notice, transfer and storage bindings.
 
-- Recorded adoption of the architectural refinement and published owner contract bindings; identified the remaining Theme Manager, Storage and Policy publication gates without changing public signatures.
+- Recorded adoption of the architectural refinement and all applicable Privacy-facing owner contract bindings, including Storage and Policy. Confirmed the existing published semantic presentation boundary without changing Theme Manager or Privacy public signatures.
 
 No production implementation, package release, runtime provider acceptance or verification is claimed.
