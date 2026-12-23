@@ -1,0 +1,298 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/privacy",
+  "version": "1.0.0-target",
+  "classification": "foundation",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Privacy",
+      "contractVersion": "1",
+      "interfaces": [
+        "privacy-policy",
+        "consent-choice",
+        "disclosure-constraint",
+        "rights-request",
+        "retention-coordination",
+        "privacy-http",
+        "privacy-events",
+        "privacy-errors",
+        "privacy-settings",
+        "privacy-report-source",
+        "privacy-presentation",
+        "privacy-work",
+        "help-resources",
+        "internationalisation-resources"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "Clock",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "current-time",
+        "temporal-arithmetic"
+      ],
+      "purpose": "Authoritative effective time and deadline evidence. Qualified temporal arithmetic for rights and retention."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Normalised source-owned failures."
+    },
+    {
+      "capability": "IAMIntegration",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "caller-resolution",
+        "access-decision-port"
+      ],
+      "purpose": "Trusted caller and scoped guest or workload context. Current access decision; no fabricated authority."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "qualified-constraint",
+        "hold-instruction",
+        "rule-qualification"
+      ],
+      "purpose": "Qualified legal conditions; affected acts restricted while unavailable. Independently qualified hold authority. Qualified rule interpretation and evidence."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "2",
+      "optional": false,
+      "interfaces": [
+        "effective-settings",
+        "setting-declaration"
+      ],
+      "purpose": "Effective revision and configuration validation. Privacy declares owned operational setting definitions."
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Attributable independent evidence custody; local pending evidence does not imply receipt."
+    },
+    {
+      "capability": "PublisherService",
+      "contractVersion": "2",
+      "optional": true,
+      "interfaces": [
+        "publication-query"
+      ],
+      "purpose": "Effective publication provenance."
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "schedule-registration",
+        "occurrence-dispatch"
+      ],
+      "purpose": "Due-work scheduling. Bounded due-work dispatch."
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "approval-outcome",
+        "approval-case"
+      ],
+      "purpose": "Qualified procedure completion evidence. Reference required approval case."
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "message-handoff"
+      ],
+      "purpose": "Durable source event delivery."
+    },
+    {
+      "capability": "Notifications",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "notice-intake"
+      ],
+      "purpose": "Scoped delivery request and status."
+    },
+    {
+      "capability": "Integrations",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "provider-operation"
+      ],
+      "purpose": "Qualified external exchange."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Safe diagnostic events."
+    },
+    {
+      "capability": "Observability",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "signal-intake"
+      ],
+      "purpose": "Minimised operational signals."
+    },
+    {
+      "capability": "ThemeManagement",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Semantic visual tokens."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Accessible reusable components."
+    },
+    {
+      "capability": "Mailer",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "mail-dispatch"
+      ],
+      "purpose": "Authorised notice channel."
+    },
+    {
+      "capability": "StorageService",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "file-delivery",
+        "file-placement",
+        "file-deletion"
+      ],
+      "purpose": "Scoped protected result delivery. Scoped placement of protected result. Scoped result disposal and actual custody receipt."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./nuxt"
+  ],
+  "ports": [
+    {
+      "port": "database",
+      "optional": false,
+      "purpose": "Scoped PostgreSQL transactional persistence."
+    },
+    {
+      "port": "authority",
+      "optional": false,
+      "purpose": "Verified IAM caller and current access."
+    },
+    {
+      "port": "clock",
+      "optional": false,
+      "purpose": "Current qualified time and temporal arithmetic."
+    },
+    {
+      "port": "legal",
+      "optional": false,
+      "purpose": "Qualified applicability, retention and hold decisions."
+    },
+    {
+      "port": "configuration",
+      "optional": false,
+      "purpose": "Governed effective settings."
+    },
+    {
+      "port": "audit",
+      "optional": false,
+      "purpose": "Independent evidence custody."
+    },
+    {
+      "port": "owners",
+      "optional": false,
+      "purpose": "Source declarations, action and actual receipts."
+    },
+    {
+      "port": "publication",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    },
+    {
+      "port": "approval",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    },
+    {
+      "port": "scheduler",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    },
+    {
+      "port": "transport",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    },
+    {
+      "port": "notice",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    },
+    {
+      "port": "transfer",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    },
+    {
+      "port": "storage",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    },
+    {
+      "port": "diagnostics",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    },
+    {
+      "port": "signals",
+      "optional": true,
+      "purpose": "Required when the corresponding selected mode or operation needs it."
+    }
+  ],
+  "integration": {
+    "composition": "composePrivacy",
+    "nativePresentation": "Optional Nuxt contribution at ./nuxt",
+    "persistence": "PostgreSQL 18, owner-scoped privacy schema"
+  }
+}

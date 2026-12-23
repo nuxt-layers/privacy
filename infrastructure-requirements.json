@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "artefact": "privacy",
+  "requirements": [
+    {
+      "id": "application-postgresql",
+      "kind": "postgresql",
+      "port": "database",
+      "contract": "CONTRACT.md",
+      "compatibility": "PostgreSQL 18; application database, private privacy schema, scoped migrations and runtime roles; DB-01 and APP-03 acceptance.",
+      "optional": false,
+      "failureBehavior": "Refuse new durable admission; preserve and reconcile committed or unknown operations. No ephemeral fallback."
+    },
+    {
+      "id": "utc-assurance",
+      "kind": "utc-assurance",
+      "port": "clock",
+      "contract": "CONTRACT.md",
+      "compatibility": "Qualified current UTC evidence under selected environment contract; UTC-01 and APP-03 acceptance.",
+      "optional": false,
+      "failureBehavior": "No new time-dependent positive decision; preserve received intent as time-uncertain and reconcile."
+    }
+  ]
+}
