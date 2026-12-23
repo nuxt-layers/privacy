@@ -303,7 +303,7 @@ Native help under ADR-0011: `privacy.overview` (all, purpose/limits), `privacy.c
 | G3 | Presentation (§6) | Complete user and officer journeys using real operations, keyboard/screen reader/mobile/theme, equal choice controls, protected downloads, locale fallback, help and state feedback; direct invocation cannot bypass controls. |
 | G4 | End-to-end integration (§1–6) | IAM and qualified legal decisions, Publisher notice, source custodians including Profile/guest domain, derived Search/Cache/Storage and external processor where selected cooperate through published interfaces. Verify scope, withdrawal, access/correction/erasure, hold, restoration, attributable independent audit, report freshness, deadline delivery and revocation. Actual owner receipts and applicable infrastructure gates are required; provider declarations alone are not evidence. |
 
-The approved design records no unresolved conceptual decisions. Provider publication and exact binding gaps are tracked in §10; these do not establish production readiness. Workflow approval-case and approval-outcome are required when the applicable procedure selects Workflow; Privacy validates completion evidence without owning the approval process. G1 establishes the intended provider contracts and operating behaviour; conforming implementations and actual operational bindings are required at the applicable subsequent gates, not for conceptual acceptance. Absent providers never authorise unsafe operations.
+The approved design records no unresolved conceptual decisions. The coordinated provider contract revisions and mode acceptance gates are tracked in §10; they do not establish production readiness. Workflow approval-case and approval-outcome are required when the applicable procedure selects Workflow; Privacy validates completion evidence without owning the approval process. G1 establishes the intended provider contracts and operating behaviour; conforming implementations and actual operational bindings are required at the applicable subsequent gates, not for conceptual acceptance. Absent providers never authorise unsafe operations.
 
 ## 8. Executable boundary specification (target declarations)
 
@@ -542,14 +542,20 @@ export type PrivacyEvent = { eventId:Identifier; schemaVersion:1; source:'privac
 export type SourceChange = { eventId:Identifier; schemaVersion:1; source:string; scope:Scope;
   target:SourceRef; sourceRevision:string; observedAt:Instant;
   kind:'owner-declaration'|'owner-receipt'|'notice'|'legal'|'hold'|'iam-revocation' }
+export type PrivacyInvocation = {scope:Scope; handler:'privacy.due-work'|'privacy.deadline-risk';
+  handlerVersion:1; source:SourceRef; occurrenceId:Identifier; attemptId:Identifier; fence:string;
+  plannedAt:Instant; actualAt:Instant; deadline:Instant; correlationId:Identifier; signal:AbortSignal}
+export type PrivacyWorkOutcome = {status:'completed'|'not-eligible'|'retryable-failure'|'permanent-failure'|'unknown';
+  sourceOutcomeRef?:SourceRef; evidence?:SourceRef; code?:string}
 export interface PrivacyWork<C> {
+  invokeScheduled(c:C, invocation:PrivacyInvocation):Promise<PrivacyWorkOutcome>
   receiveSourceChange(c:C, event:SourceChange):Promise<CommandResult<SourceRef>>
   committedEvents(c:C, cursor?:string, limit?:number):Promise<Query<Page<PrivacyEvent>>>
   acknowledgeHandoff(c:C, eventId:Identifier, receipt:SourceRef):Promise<CommandResult<SourceRef>>
 }
 ```
 
-Only bound source/worker identities can invoke these server-only hooks. Re-read authoritative source instead of trusting payload as proof; verify source revision/order. Durable event pages contain undispatched events, not arbitrary subject queries; acceptance by MQ marks transport custody only. In local mode scope-bound direct delivery remains pending until qualified receipt. Repeated event or handoff returns prior observation, contradictory duplicate remains unknown; no loss of committed source event. Periodic due-work and status commands follow §2.6.
+Only bound source/worker identities can invoke these server-only hooks. Re-read authoritative source instead of trusting payload as proof; verify source revision/order. Durable event pages contain undispatched events, not arbitrary subject queries; acceptance by MQ marks transport custody only. In local mode scope-bound direct delivery remains pending until qualified receipt. Repeated event or handoff returns prior observation, contradictory duplicate remains unknown; no loss of committed source event. Periodic due-work and status commands follow §2.6. invokeScheduled is the server-only source handler for the two native Scheduler registrations. Verify the registered handler version, genuine scope, source reference, current workload and occurrence/attempt fence, qualified time, deadline and signal. Use the occurrence identity as the stable work key; persist the checkpoint and safe outcome before confirming completed. Completed means the bounded source scan/work committed, not a rights case or owner disposition completed. The deadline-risk handler scans/escalates overdue obligations and never changes a deadline by inference. Cancellation before effect cancels admission; after accepted work reconcile by the original occurrence and preserve unknown. An invalid/expired fence refuses; no positive result from a pending or lost reply. Host registers the published contribution using Scheduler's HandlerDeclaration, mapping sourceCheck and reconciliation to the same trusted owner work/checkpoint rules. No new HTTP operation.
 
 ### Configuration, resources and presentation
 
@@ -575,7 +581,7 @@ Optional Nuxt registration exposes `PrivacyWorkspace`, `PrivacyCentre` and `Priv
 
 ### Composition and source cooperation
 
-The following are Privacy-owned consumer port projections, not claims about provider exports. Bind them at one composition boundary using source contract operations in §10. An adapter maps source-qualified values, cannot create a qualification, conceal uncertainty, implement other domain decisions, or require a host to reproduce Privacy logic. Provider implementations and independent substitutes satisfy exactly the same projection. Missing active mode binding makes affected operation unavailable, not permissive.
+The following are Privacy-owned consumer port projections, reconciled to the provider-owned structural target facets and public operations in §10. Bind them once at composition, without a reverse package dependency. The provider returns its matching facet from the owner composition or approved typed binding adapter. An adapter maps source-qualified values, cannot create a qualification, conceal uncertainty, implement other domain decisions, or require a host to reproduce Privacy logic. Provider implementations and independent substitutes satisfy exactly the same projection. Missing active mode binding makes affected operation unavailable, not permissive.
 
 ```ts
 export type ExternalResult<T> = { status:'verified'; value:T; source:SourceRef;
@@ -583,15 +589,18 @@ export type ExternalResult<T> = { status:'verified'; value:T; source:SourceRef;
   { status:'refused'|'unknown'|'unavailable'; code:string }
 export type LegalRequest = { controller:SourceRef; activity:SourceRef; operation:string;
   jurisdictions:readonly SourceRef[]; categories:readonly string[]; purpose:string;
-  effectiveAt:Instant; evidence:readonly SourceRef[]; target?:TargetScope; recipient?:SourceRef }
+  effectiveAt:Instant; evidence:readonly SourceRef[]; target?:TargetScope; recipient?:SourceRef;
+  receivedAt?:Instant; triggerAt?:Instant; deadlineChange?:SourceRef }
 export type LegalQualification = { permitted:'permitted'|'restricted'|'not-applicable';
   conditions:readonly SourceRef[]; prohibitions:readonly SourceRef[];
   exceptions:readonly SourceRef[]; procedureRefs:readonly SourceRef[];
   deadline?:Instant; earliestRetention?:Instant; latestRetention?:Instant; reviewAt?:Instant }
+export type QualifiedHold = {ruleRef:SourceRef; ownerRef:SourceRef; targetScope:TargetScope;
+  instructionRef:SourceRef; startAt:Instant; reviewAt:Instant; releasedAt?:Instant}
 export interface LegalPort {
   qualify(c:Authority,x:LegalRequest):Promise<ExternalResult<LegalQualification>>
   holds(c:Authority,x:{target:TargetScope; action:Disposition; at:Instant}):
-    Promise<ExternalResult<readonly Hold[]>>
+    Promise<ExternalResult<readonly QualifiedHold[]>>
 }
 export interface SourceOwnerPort {
   coverage(c:Authority,x:TargetScope):Promise<ExternalResult<readonly Coverage[]>>
@@ -602,6 +611,14 @@ export interface SourceOwnerPort {
 export type IndependentEvidence = { eventId:Identifier; action:string; target:SourceRef;
   actor:SourceRef; scope:Scope; revision:Revision; outcome:'committed'|'rejected'|'unknown';
   reason:string; occurredAt:Instant; correlationId:Identifier; evidenceRefs:readonly SourceRef[] }
+export type PrivacyCaller = Omit<Authority,'controller'|'kind'> & {
+  kind:'person'|'representative'|'guest'|'workload'; authenticatedAt?:Instant;
+  phishingResistant?:boolean; delegation?:SourceRef; allowedOperations?:readonly string[];
+  proofExpiresAt?:Instant; proofResource?:SourceRef }
+export interface PrivacyCallerFacet<C> {
+  resolveCaller(c:C):Promise<PrivacyCaller|null>
+  decide(c:PrivacyCaller, permission:string, target:SourceRef):Promise<ExternalResult<{allowed:boolean; assurance?:SourceRef}>>
+}
 export interface PrivacyAuthorityPort<C> {
   resolve(c:C):Promise<Authority|null>
   decide(c:Authority, permission:string, target:SourceRef):Promise<ExternalResult<{allowed:boolean; assurance?:SourceRef}>>
@@ -621,28 +638,47 @@ export interface PrivacyAuditPort {
 export interface PrivacyPublicationPort {
   current(c:Authority, binding:NoticeBinding):Promise<ExternalResult<{publication:SourceRef; language:string; contentRevision:string; effectiveFrom:Instant}>>
 }
+export type ApprovalBinding = { procedure:SourceRef; source:SourceRef; subject:SourceRef; target:SourceRef; action:string; operationKey:string;
+  requestId:Identifier; targetRevision:string; intentDigest:string; profile:'sha256-v1';
+  requiredRoutes:readonly SourceRef[]; policyRevisions:readonly SourceRef[]; participants:readonly SourceRef[] }
 export interface PrivacyApprovalPort {
-  status(c:Authority, procedure:SourceRef, target:SourceRef, action:string):Promise<ExternalResult<{completed:boolean; outcomeRef:SourceRef}>>
+  status(c:Authority, binding:ApprovalBinding):Promise<ExternalResult<{completed:boolean; outcomeRef:SourceRef}>>
 }
+export type PrivacySchedule = {key:string; source:SourceRef; start:Instant; intervalSeconds:number;
+  handler:'privacy.due-work'|'privacy.deadline-risk'; handlerVersion:1}
 export interface PrivacySchedulePort {
   register(c:Authority, x:{key:string; intervalSeconds:number; handler:'privacy.due-work'|'privacy.deadline-risk'}):Promise<ExternalResult<SourceRef>>
+}
+export interface PrivacySchedulePortV1 {
+  register(c:Authority, x:PrivacySchedule):Promise<ExternalResult<SourceRef>>
 }
 export interface PrivacyTransportPort {
   handoff(c:Authority, event:PrivacyEvent):Promise<ExternalResult<{custodyReceipt:SourceRef}>>
   reconcile(c:Authority, eventId:Identifier):Promise<ExternalResult<{custodyReceipt:SourceRef}>>
 }
+export type NoticeIntent = {key:string; recipient:SourceRef; template:SourceRef; target:SourceRef; expiresAt:Instant; locale:string}
+export type NoticeStatus = {attempt:SourceRef; state:'accepted'|'delivered'|'pending'|'failed'|'unknown'; evidence?:SourceRef}
 export interface PrivacyNoticePort {
-  request(c:Authority, x:{key:string; recipient:SourceRef; template:SourceRef; target:SourceRef}):Promise<ExternalResult<{attempt:SourceRef; state:'accepted'|'delivered'|'pending'|'failed'|'unknown'}>>
-  status(c:Authority, attempt:SourceRef):Promise<ExternalResult<{state:'accepted'|'delivered'|'pending'|'failed'|'unknown'}>>
+  request(c:Authority, x:NoticeIntent):Promise<ExternalResult<NoticeStatus>>
+  status(c:Authority, attempt:SourceRef):Promise<ExternalResult<NoticeStatus>>
 }
+export type TransferIntent = {key:string; release:SourceRef; destination:SourceRef; manifest:Manifest;
+  connection:SourceRef; operation:string; operationVersion:string; expiresAt:Instant}
+export type TransferStatus = {attempt:SourceRef; state:'accepted'|'pending'|'refused'|'unknown'; receipt?:SourceRef}
 export interface PrivacyTransferPort {
-  transfer(c:Authority, x:{key:string; release:SourceRef; destination:SourceRef; manifest:Manifest}):Promise<ExternalResult<{attempt:SourceRef; state:'accepted'|'pending'|'refused'|'unknown'}>>
-  status(c:Authority, attempt:SourceRef):Promise<ExternalResult<{state:'accepted'|'pending'|'refused'|'unknown'; receipt?:SourceRef}>>
+  transfer(c:Authority, x:TransferIntent):Promise<ExternalResult<TransferStatus>>
+  status(c:Authority, attempt:SourceRef):Promise<ExternalResult<TransferStatus>>
 }
 export interface PrivacyStoragePort {
   place(c:Authority, x:{key:string; release:SourceRef; body:AsyncIterable<Uint8Array>; manifest:Manifest}):Promise<ExternalResult<{artefact:SourceRef}>>
   deliver(c:Authority, artefact:SourceRef):Promise<ExternalResult<Download>>
   dispose(c:Authority, x:{key:string; artefact:SourceRef; instruction:SourceRef}):Promise<ExternalResult<readonly CopyStatus[]>>
+}
+export interface PrivacyStoragePortV2 {
+  place(c:Authority, x:{key:string; release:SourceRef; body:AsyncIterable<Uint8Array>; manifest:Manifest; contentType:string; byteLength:number}):Promise<ExternalResult<{artefact:SourceRef}>>
+  deliver(c:Authority, artefact:SourceRef):Promise<ExternalResult<Download>>
+  dispose(c:Authority, x:{key:string; artefact:SourceRef; instruction:SourceRef}):Promise<ExternalResult<{operation:SourceRef; copies:readonly CopyStatus[]}>>
+  dispositionStatus(c:Authority, operation:SourceRef):Promise<ExternalResult<{operation:SourceRef; copies:readonly CopyStatus[]}>>
 }
 export interface PrivacyDiagnosticsPort {
   record(x:{code:string; severity:'information'|'warning'|'error'|'critical'; correlationId:Identifier;
@@ -661,13 +697,15 @@ export interface PrivacyComposition<C> {
   authority:PrivacyAuthorityPort<C>; clock:PrivacyClockPort; legal:LegalPort;
   configuration:PrivacyConfigurationPort; audit:PrivacyAuditPort;
   owners:Readonly<Record<string,SourceOwnerPort>>;
-  publication?:PrivacyPublicationPort; approval?:PrivacyApprovalPort; scheduler?:PrivacySchedulePort;
+  publication?:PrivacyPublicationPort; approval?:PrivacyApprovalPort; scheduler?:PrivacySchedulePort | PrivacySchedulePortV1; schedulerContractVersion?:1;
   transport?:PrivacyTransportPort; notice?:PrivacyNoticePort; transfer?:PrivacyTransferPort;
-  storage?:PrivacyStoragePort; diagnostics?:PrivacyDiagnosticsPort; signals?:PrivacySignalsPort;
+  storage?:PrivacyStoragePort | PrivacyStoragePortV2; storageContractVersion?:1|2; diagnostics?:PrivacyDiagnosticsPort; signals?:PrivacySignalsPort;
   executionMode:'operator-driven'|'unattended'; presentationEnabled:boolean;
   distributedTransport:boolean
 }
 export interface PrivacyContribution {
+  scheduledHandlers:readonly {name:'privacy.due-work'|'privacy.deadline-risk'; version:1;
+    maximumIntervalSeconds:300|3600; allowedScopes:readonly ('installation'|'tenant')[]}[];
   interfaceIds:readonly string[]; permissions:readonly string[]; settings:readonly (keyof PrivacySettings)[];
   eventKinds:readonly EventKind[]; helpIds:readonly string[]; messageNamespace:'privacy';
   screens:readonly {screen:Screen; route:string; permissions:readonly string[]}[]
@@ -681,7 +719,7 @@ export interface PrivacyRuntime<C> {
 export declare function composePrivacy<C>(options:PrivacyComposition<C>):Promise<PrivacyRuntime<C>>
 ```
 
-The host supplies approved connection credentials through the scoped pool, never through public JSON. Startup validates migrations, role, transactional access and recovery, required provider versions, mode settings, qualification and clock evidence. A missing mandatory resource rejects initialisation or gives explicitly unavailable readiness; an optional selected condition does not allow unsafe processing. Where no migration authority is supplied, already-applied compatible schema is required; runtime must not migrate using elevated rights. Each source must be registered, scoped and independently authorised; unknown owner is missing coverage. Approved encryption and secret facilities are supplied by installation security; no raw cryptographic keys in public settings or context. The core uses Error Normalisation's public `normaliseError` directly for known catalogue failures; no alternate format engine. The caller adapter must distinguish true unauthenticated intake from provider failure and enforce current scoped guest proof, revocation and assurance, including Privacy's stricter 10-minute requirement. Composition registers its settings with Configuration using the provider's declaration interface where available; source evidence and exact mode readiness are not proved by a successful registration. All dependencies remain independently owned; no reverse package import or synchronous cycle. For instance MQ privacy decisions are evaluated from committed local state without waiting on transport. A provider callback may not synchronously require its own admission/result to complete a current Privacy decision.
+The host supplies approved connection credentials through the scoped pool, never through public JSON. Startup validates migrations, role, transactional access and recovery, required provider versions, mode settings, qualification and clock evidence. A missing mandatory resource rejects initialisation or gives explicitly unavailable readiness; an optional selected condition does not allow unsafe processing. Where no migration authority is supplied, already-applied compatible schema is required; runtime must not migrate using elevated rights. Each source must be registered, scoped and independently authorised; unknown owner is missing coverage. Approved encryption and secret facilities are supplied by installation security; no raw cryptographic keys in public settings or context. The core uses Error Normalisation's public `normaliseError` directly for known catalogue failures; no alternate format engine. The caller adapter binds IAM Integration's PrivacyCallerFacet to PrivacyAuthorityPort: compare the independently resolved caller's scope, purpose, actor, assurance, delegation, expiry and resource with the Privacy-owned controller and task selection. Resolve the controller using the current authorised Privacy register; IAM does not select lawful controller or legal eligibility. Only positively unauthenticated public intake creates a server-issued non-disclosing intake context; provider failure never becomes an anonymous caller. Recheck scoped guest proof, revocation and assurance, including Privacy's stricter 10-minute requirement. Do not retain authentication or raw proof in Privacy; source reference only. Composition registers its settings with Configuration using the provider's declaration interface where available; source evidence and exact mode readiness are not proved by a successful registration. All dependencies remain independently owned; no reverse package import or synchronous cycle. For instance MQ privacy decisions are evaluated from committed local state without waiting on transport. A provider callback may not synchronously require its own admission/result to complete a current Privacy decision.
 
 Explicit reject-all optional purposes uses the same verified per-purpose refusal operation with a stable key per purpose. Do not display completed rejection until each local refusal has committed; show unresolved purposes as inactive and pending. No optional technology is enabled by a failed or partial refusal. A choice replacement does not revive a withdrawn or disputed decision through late evidence. 
 
@@ -785,33 +823,70 @@ The root server entry also exports the original facet names as type aliases: `Bo
 
 ## 10. Provider reconciliation and compatibility record
 
-The following lists actual public contracts inspected on their default branches. A published target or development document is not implementation evidence. Exact matching of scope, revision, authority, readiness and result certainty is mandatory. The local ports in §8 define only what Privacy needs, not a new upstream interface. Where a provider supplies a narrower contract, bind only the supported subset; block the affected mode/action until the provider publishes the remaining interface. No host-level emulation or private-source reading.
+The coordinated source-owned target bindings are documented in the provider candidates listed in [RESOURCES.md](RESOURCES.md). Architecture PR #216 records the conceptual refinement of the existing interfaces; this does not introduce a new artefact, capability identifier, dependency or ownership boundary. The canonical accepted master revisions govern until the proposed changes are reviewed and adopted. These proposals complete the target interface definition for independent implementation and isolated substitute work; they are not accepted implementations or deployment readiness evidence. No host-level emulation, source inspection or fabricated positive projection is allowed.
 
-| Provider / required interfaces | Known public binding | Reconciliation / safe failure |
+| Provider / required interfaces | Public binding (target compatibility) | Exact use and safe failure |
 |---|---|---|
-| Clock: current-time, temporal-arithmetic | `ClockPort.now()`, `createRequiredClock` from `@nuxt-layers/clock/core`; use duration/calendar operations from the same contract | Current UTC assurance is separately supplied by Infrastructure; calendar qualification remains Legal Compliance-owned. Reject positive time-sensitive decisions on untrusted time. |
-| Error Normalisation: normalise-error | `normaliseError(request: NormaliseRequest): Result`, contract 1 | Declare Privacy code catalogue and preserve observed outcome; no alternative semantics. |
-| IAM Integration: caller-resolution, access-decision-port | Target `SharedIAM<E>.resolveCaller(event)`, `decide(caller, action, resource)` | Legacy master is explicitly not operationally reconciled; installation-owned scope, source eligibility, exact guest claim and 10-minute assurance projection must be supported. No protected access during outage. |
-| Legal Compliance: qualified-constraint, rule-qualification, hold-instruction | Booking `getQualifiedConstraints`; MQ `qualifyTransportConstraint` and disposition reservation/hold facet | Existing proposed facets are narrower than Privacy's full controller/jurisdiction, complaints/deadline, assessment, transfer and rights/retention requirements. Full qualification/hold binding remains owner-side reconciliation; no inferred legal condition. |
-| Configuration: setting-declaration, effective-settings | Version 2 `ConfigurationSettingDeclaration`, `resolveEffective(caller,{context,keys,atomicRequired:true})` | Register via source declaration and validate atomic scoped revision; legacy code is not target-compatible. Configuration may consume Privacy constraints but must not require a recursive resolution of its own settings. Effective snapshot supplied before evaluation. |
-| Audit: evidence-intake | `Audit<E>.submit(event,assertion)`, `reconcileReceipt(event,{sourceEventId,assertionFingerprint})` | Map catalogue source definitions, stable event identity and scope; confirmation identifies actual independent receipt. No false audit completion. |
-| Publisher: publication-query | Existing `getPublisherAddresses({siteId,documentId})` and published-document queries | Address alone is insufficient; exact language/revision, activity notice linkage and effective publication evidence required. Owner qualification projection needs reconciliation if not supported. |
-| Scheduler: schedule-registration, occurrence-dispatch | `BookingSchedulerFacet.registerSchedule`, `getOccurrence`, declared handler with Invocation/HandlerResult | Scope-capable registration/handler semantics for Privacy's installation and tenant jobs beyond Booking remain to be confirmed. Operator-driven mode does not depend on Scheduler. |
-| Workflow: approval-case, approval-outcome | No root contract retrieved; design specifies source admission and getOutcome with exact assertion and verified outcome | Required when selected procedure applies; no completed outcome without approved owner contract/binding. |
-| Message Queue: message-handoff | `MqService<C>.handoff(context,claim,source)`, `reconcileCustody(context,claim)`; committed outbox claim | Source claim must bind exact event ID, immutable digest, scope and revision; only actual custody receipt acknowledges. Target MQ contract is candidate, no distributed activation without accepted compatibility. Local mode remains available. |
-| Notifications: notice-intake | No root contract retrieved; approved notice-intake design | Bound notice/attempt status, distinguish admission from delivery; required when channel selected. |
-| Integrations: provider-operation | Booking facet `getOperationCapabilities`, `submitProviderOperation`, `getAttempt`, `getReceipt`, `reconcileAttempt` | Only approved destination-specific operation version, protected reference and qualified acceptance; Privacy transfer/processor binding needs owner reconciliation beyond Booking. |
-| Logging: diagnostic-intake | `LoggingService.submit`, `submitDurable`, `getReceipt` | Register Privacy diagnostic codes; convert information/warning/error/critical to info/warn/error/fatal as appropriate; bounded redacted attributes, no arbitrary subject text. Pending or failed receipt degrades diagnostics. |
-| Observability: signal-intake | No root contract retrieved; approved signal-intake design | No remote monitoring claim; redacted local health remains available. |
-| Theme Manager: effective-theme; UI: component-library | Theme Manager legacy documented token vocabulary, UI Nuxt component names and `#components` | Theme Manager contract explicitly identifies missing public composition; native presentation conditional on compatible selected provider. No alternative theme authority. |
-| Mailer: mail-dispatch | `composeMailer` candidate is synthetic-only | No production notice delivery allowed through that candidate; use authorised alternative or pending notice. |
-| Storage: file-delivery, file-placement, file-deletion | `storageFor(consumer)`, `put(scope,{...upload,body})`, `get(scope,key)` | Current development contract explicitly owns bytes only; source-qualified copy/deletion evidence, protected streaming and disposal reconciliation beyond basic operations must be confirmed. Otherwise use bounded owner storage or refuse affected release. |
-| Source owners (conditional cooperation) | Owner declarations and SourceOwnerPort projections in §5/§8 | Source-specific adoption, coverage, exact action and attributable receipts required; no global owner registry or data duplication. |
+| Clock: current-time, temporal-arithmetic | `ClockPort.now()`, `createRequiredClock` from `@nuxt-layers/clock/core` (1) | Current UTC assurance is separately supplied by Infrastructure; map elapsed and zoned calendar arithmetic through Clock, preserving gap/overlap and uncertainty; calendar qualification remains Legal Compliance-owned. Refuse positive time-sensitive decisions on untrusted time. |
+| Error Normalisation: normalise-error | `normaliseError(request: NormaliseRequest): Result` (1) | Declare Privacy code catalogue and preserve observed outcome; no alternative semantics. |
+| IAM Integration: caller-resolution, access-decision-port | `PrivacyBinding.PrivacyCallerFacet<C>`, owner binding (iam-integration candidate revision in RESOURCES.md; PR #34) (1) | Resolve scoped trusted caller/guest/workload and exact decision, project via PrivacyAuthorityPort against authorised Privacy controller register. Distinguish positively unauthenticated from unavailable; enforce 10-minute source assurance, revoke expired grants. |
+| Legal Compliance: qualified-constraint, rule-qualification, hold-instruction | `PrivacyBinding.LegalPort`, owner binding (legal-compliance candidate revision in RESOURCES.md; PR #3) (1) | Exact controller, activity, jurisdiction, operation/evidence, receipt/trigger and qualified deadlines/retention/transfer, conditions and holds. Map QualifiedHold without inferring owner enforcement; Legal Compliance reserve/admit/receipt before irreversible work at the actual custodian fence. Verified empty hold coverage differs from unknown. |
+| Configuration: setting-declaration, effective-settings | `ConfigurationSettingDeclaration`, `resolveEffective(caller,{context,keys,atomicRequired:true})` (2) | Register source declarations; project exact atomic effective scoped answer with current revision, source provenance and validity. No recursive dependency on Privacy to calculate the same snapshot; validated committed settings before evaluation. Unknown or missing required setting blocks affected work. |
+| Audit: evidence-intake | `Audit<E>.submit(event,assertion)`, `reconcileReceipt(event,{sourceEventId,assertionFingerprint})` (1) | Map catalogue source definition, stable event ID, exact scope/actor/resource/revision, minimal evidence and observed outcome. Only matching independently durable receipt satisfies custody; requery by original fingerprint. |
+| Publisher: publication-query | `PrivacyBinding.PrivacyPublicationPort`, owner binding (publisher candidate revision in RESOURCES.md; PR #39) (PublisherService 2) | Current publication and exact language/content revision; no stale or other-language fallback. No address-only proof or inferred consent. |
+| Scheduler: schedule-registration, occurrence-dispatch | `PrivacyBinding.PrivacySchedulePort`, `SchedulerService.registerSchedule`, `Invocation` / `HandlerDeclaration`, owner binding (scheduler candidate revision in RESOURCES.md; PR #4) (1) | Exact scope, versioned source handlers, key, start, interval and source reference; invokeScheduled binds source checkpoint to occurrence/fence. Operator-driven mode remains independent. |
+| Workflow: approval-case, approval-outcome | `PrivacyBinding.PrivacyApprovalPort` / `getTransportOutcome`, owner binding (workflow candidate revision in RESOURCES.md; PR #1) (1) | Source and Policy supply exact operation/target revision/digest/required routes and participants; current approved stages and Audit evidence qualify only exact binding. No case ID-only approval. |
+| Message Queue: message-handoff | `MqService<C>.handoff(context,claim,source)`, `reconcileCustody(context,claim)` (1) | Map source claim to exact event ID, immutable digest, scope and revision; only actual custody receipt acknowledges. No synchronous cycle or exactly-once claim; local mode remains available. |
+| Notifications: notice-intake | `PrivacyBinding.PrivacyNoticePort` / submit/status, owner binding (notifications candidate revision in RESOURCES.md; PR #1) (1) | Registered immutable notice, exact recipient/template/locale/expiry, stable attempt and qualified delivery distinction. No arbitrary directory, inferred delivery or retry under a new key. |
+| Integrations: provider-operation | `PrivacyBinding.PrivacyTransferPort`, owner binding (integrations candidate revision in RESOURCES.md; PR #2) (1) | Approved destination/connection/operation version and immutable release digest; actual attributable destination acceptance and exact attempt reconciliation. No raw results or arbitrary provider. |
+| Logging: diagnostic-intake | `LoggingService.submit`, `submitDurable`, `getReceipt` (1) | Register Privacy codes; convert information/warning/error/critical to info/warn/error/fatal as appropriate; bounded redacted attributes. Pending/failed receipt degrades diagnostics; no business rollback. |
+| Observability: signal-intake | `PrivacyBinding.PrivacySignalsPort` / `TelemetryProvider.recorder`, `submitTelemetry`, owner binding (observability candidate revision in RESOURCES.md; PR #1) (1) | Registered Privacy technical instruments, bounded approved labels, current time and scope; no raw data or business/receipt claims. Best-effort failure degrades monitoring. |
+| Theme Manager: effective-theme; UI: component-library | SemanticPresentationTheme 1 and UI component compatibility 1; owner binding (theme-manager candidate revision in RESOURCES.md; PR #50); owner binding (ui candidate revision in RESOURCES.md; PR #14) | Compose owner-maintained default/effective semantic tokens and published UI components once. UiWorkspace/UiNavigation/UiTable/UiInput/UiSelectMenu/UiButton/UiAlert/UiBadge/UiEmptyState/UiAdaptiveRow support native screens; use native accessible controls where a specialist primitive is absent. No parallel palette, no dependence on managed-theme administration, no business logic in UI. |
+| Mailer: mail-dispatch | `PrivacyBinding.PrivacyNoticePort` / `MailerService.submitMail/getDispatch`, owner binding (mailer candidate revision in RESOURCES.md; PR #2) (2) | Selected direct source-approved notice only; target v2 mode. Qualified recipient and rendered content, approved sender, stable key, correct expiry and dispatch reconciliation. v1 remains synthetic-only; provider acceptance is not delivery. |
+| Storage: file-delivery, file-placement, file-deletion | `PrivacyBinding.PrivacyStoragePort` / Files v2 put/get/remove/disposalStatus, owner binding (storage candidate revision in RESOURCES.md; PR #19) (2) | Registered privacy consumer, actual scope/region, verified bytes/digest, protected streaming and current disclosure. Disposal has exact source authority, current hold check, reservation/fence and actual copy status with stable operation. Unknown remains unknown; no claim of remote deletion. |
+| Source owners (conditional cooperation) | SourceOwnerPort, matching owner declarations, task admission and receipts in §§5, 8; architecture PR #216 | Each selected custodian registers its own coverage, current declarations, supported actions and exact qualified receipt. Absence/missing coverage means explicit partial or unknown, not permission or completion. No universal directory, fabricated source or data duplication. |
 | Reporting and Search (optional downstream) | authorised source summary / discovery contributions under ADR-0022 | Current authority and qualification at read/reuse; no private case index. |
 | Help / Localisation (optional host resolution) | native source resource namespace and locale fallback, ADR-0011 | source-owned accessible resources remain locally available. |
 | Infrastructure | application-postgresql PostgreSQL 18 DB-01, UTC evidence UTC-01, APP-03; no direct Temporal, shared cache or search requirement | Host provisions scoped connection and evidence, no readiness inference from catalogue. Equivalent environment contract required for production. |
 
-The outstanding source-owner contract reconciliation items above are explicit; no changes to other repositories in this PR. In particular the Legal Compliance, IAM, Workflow, Publisher, Scheduler, Notifications, Observability, Integrations and Storage issues prohibit claiming full independent integration of every selected mode today. The approved conceptual record provides the intended information exchanges and failure behaviours. Provider owners must publish matching interfaces, version and binding evidence before affected production activation. No provider package version is fabricated. Manifest version 1 identifies the intended Privacy compatibility; dependencies with no applicable published version use null/unpublished. Existing target contracts are cited as candidate compatibility, not accepted release. The two existing consumer facets are retained without changing any existing public signature; additive richer model and future composition are targets only. Any subsequent incompatible changes require a major version, impact assessment, transition plan and owner approval under ADR-0008. Never allow obsolete clients to bypass upgraded mandatory rules.
+For all provider facets, compose using the existing owner's service or approved typed structural adapter. Use the matching public signatures, not provider-private stores or an unqualified caller-supplied object. The qualified result's source and revision must be actual owner evidence; negative/partial or unknown results never become verified positive outcomes. An accepted notice or transfer is not delivered until the matching required source evidence establishes it. Storage disposal status must enumerate outstanding eligible copies; Privacy completes a case only on actual attributable outcomes. Workflow admission remains source/Policy-selected and independent of outcome verification. The defining contract version is the binding version (not a package release). Explicitly select Storage Files compatibility 2 and the general Scheduler compatibility 1 when binding their target facets. The unchanged narrow PrivacyStoragePort and PrivacySchedulePort remain development compatibility shapes; adapt only from the exact independently qualified source details below. Never silently downgrade a selected target binding or accept a narrower interface as full target conformance. Current provider legacy implementations may not implement these target facets. All modes remain conditional on actual conformance evidence and current authority; independent consumer and mock development use the candidate target contracts without requiring those implementations.
+
+After approval adopt architecture refinement first, then compatible provider PRs, then Privacy #2; existing upstream PRs may have their own dependency and acceptance requirements, which must be respected. Do not enable production providers based on a PR or test substitute alone. No existing Booking or Message Queue facet signature changes. Any future incompatible change requires a major version, impact assessment, transition plan and owner approval under ADR-0008. Obsolete clients never bypass newly mandatory rules.
+
+
+### Storage v2 disposal and result custody binding
+
+The approved Files compatibility 2 is the target of PrivacyStoragePortV2; retain PrivacyStoragePort unchanged for previously pinned development until explicit migration. `place` maps to Files.put with exact scope, source release reference, manifest verified bytes/digest/type, current authority, all applicable allowances and stable command key. Only confirmed ObjectFacts maps to ExternalResult verified with actual committed artefact ref. Persist operationId and stable source/idempotency key before retry; accepted/pending/unknown without committed custody map to unknown or unavailable, never fabricate a reference. `deliver` maps to Files.get under current read authority; stream only confirmed verified custody (do not collapse unknown into missing). `dispose` maps to Files.remove with current exact object reference, expected revision, independent Legal Compliance hold/retention qualification and Privacy disposition instruction; receipt stages map individually to CopyStatus. Confirmed live removal is not confirmed global erasure; backup/replica/cache/grant and independent snapshot exposure are distinct. Query disposalStatus/operationStatus until qualified actual effects are reconciled. Retain unresolved or blocked stages.
+
+Privacy retention projection: only verified complete current RetentionDecision for exact target and action, validUntil, effective time, qualification refs, hold list and earliest/latest bounds permits the source to build Storage DisposalInstruction. Non-dispose, held, conflicting or missing coverage maps hold/unknown, not clear. Use source-authorised instruction with immutable revision/reference, earliest lawful disposition and deleteBy only when supported by qualification; no invented legal period. Validate currentness by source revision/reference, never by browser input. If a failed source commit requires release, the same disposal qualification applies; source tracks claim operation until release receipt confirms effects. No reverse dependency from Storage to Privacy.
+
+
+
+### Policy custodian coordination (compatibility 1)
+
+Policy is a source owner selected through SourceOwnerPort; it is not a personal-data broker or a Privacy runtime dependency. The following target projection is additive and is supplied by the owning Policy service/adapter; Privacy dispatches the exact qualified task, does not implement Policy's mutation.
+
+~~~ts
+import type { CustodialInstruction, Disposition as PolicyDisposition, Ref as PolicyRef,
+  PolicyService, Result } from '@nuxt-layers/policy'
+export interface PolicyCustodian<C> {
+  applyCustodialInstruction(c:C,input:CustodialInstruction):Promise<Result<PolicyDisposition>>
+}
+~~~
+
+Use authenticated Privacy workload context, actual source task revision, policy.custodian:manage and independently current controller/issuer authority for the exact record/revision. Map task reference and revision to instructionId (stable opaque identity, not a newly generated ID on retry), issuer to Privacy's scoped source ref, issuerEvidence to current approved task/evidence reference, basis to qualified disposition or rights decision, expiry to its independently verified validity, policyId/revision and exact scope from the registered source coverage. Map restriction/release only to restrict/release with the exact earlier instruction for release; rectification uses correct with an owner-authorised complete replacement draft, export uses export with scope and qualified disclosure, archive/erase only with explicit applicable retention authority and current legal preservation constraints. A request for review or retain does not instruct erasure; unsupported actions remain explicitly refused. Policy's correction creates an inactive revision and never rewrites history. Hold/release_hold is reserved for separately qualified legal authority, not inferred from a Privacy task. No raw assessment, request narrative, fact values or proof payload in identifiers. Map receipt to Privacy SourceOwnerPort outcome and recordReceipt: applied only after Policy confirms the exact instructed change (or protected export custody, not delivery); restricted maps restricted; refused maps refused; unknown maps unknown; retain exact Policy receipt and task revision. No effect on task acknowledgement alone, no implied complete case or erasure of other copies. A failed/replayed command reconciles same instruction and target under current authority. Privacy's own request eligibility, scope and controller accountability remain its responsibility; Policy checks its own authority and current local restrictions, plus the Legal Compliance admission fence for irreversible disposition as required by the approved legal hold design.
+
+
+### Scheduler target interoperation (version 1)
+
+The general PrivacyService resolveDisclosure(c,DecisionInput) and resolveRetention(c,RetentionInput) are the provider-owned operations for Scheduler's applicable protected disclosures and disposition. Use the actual Scheduler resource and subject (including installation scope only when genuinely installation-owned), verified controller and actor, explicit purpose/action, classification categories, recipient/destination where applicable, exact source revision and qualified instant. Privacy owns activity, category and policy registration (Scheduler declares its event/record categories); no default permission from a scheduler work item. Only verified complete current allowed categories and exact actions may be projected to permitted; restricted acts may expose only explicitly permitted fields, and consent-required/denied/unknown refuse. Retention must qualify the exact subject, trigger and record category, timing and holds; retain or any hold blocks removal, erase/de-identify/restrict applies only to the specific instructed action and current evidence. Unknown/stale or omitted qualification holds. Neither privacy decision grants IAM access or legal permission.
+
+PrivacySchedulePortV1.register uses Scheduler's general registerSchedule with owner privacy, registrationKey = key, verified scope, registered handler and source ref at current revision, intervalSeconds * 1000 and a qualified fixed anchor; no guessed tenant. Exact occurrence identity and fence passed to Privacy's bounded owner handler; source rechecks eligibility, deadlines and held tasks. Only committed matching Scheduler receipt resolves ExternalResult positively; unknown retains original identity. Operator-driven mode remains independent. No reverse package dependency. Retain existing legacy facets.
+
+
+### Compatibility of selected provider bindings
+
+The expanded local PrivacySchedulePortV1 and PrivacyStoragePortV2 are structural matches for the respective provider-owned PrivacyBinding facets. Legacy local PrivacySchedulePort and PrivacyStoragePort stay unchanged. The minimal registration adapter derives source, start and handler version only from the same verified immutable local declaration; otherwise refuse. The legacy storage adapter may be used only for isolated earlier development and only the supported operations; it cannot project unknown, incomplete copy evidence or an unverified object to a completed target outcome. Select version 2 for the full target custody/disposition contract and maintain stable operation status. A failed source commit requires the same current disposal qualification, not an unchecked deletion. No new package entry or reverse dependency.
 
 ## 11. Contract conformance checklist
 
@@ -829,37 +904,3 @@ Independent mocks implement the service, work and both compatibility projections
 | PRIV-08 governance | Independent Audit custody and safe diagnostics, no lost accepted intake/withdrawal, exact permissions, negative direct-invocation tests and restore gates. |
 
 The detailed G2–G4 conditions in §7 are normative acceptance criteria for the eventual implementation and consumer evidence. Verify complete type/HTTP/permission mapping, declared resource and provider modes, consistency under failure/deadline/concurrency and test doubles independently; no execution or acceptance is represented by this target contract.
-
-## Storage v2 disposal and result custody binding
-
-The approved Files compatibility 2 is the target of PrivacyStoragePort; retain legacy port for previously pinned development until explicit migration. `place` maps to Files.put with exact scope, source release reference, manifest verified bytes/digest/type, current authority, all applicable allowances and stable command key. Only confirmed ObjectFacts maps to ExternalResult committed with artefact ref. Persist operationId and stable source/idempotency key before retry; accepted/pending/unknown map to the corresponding qualified result, never fabricate a reference. `deliver` maps to Files.get under current read authority; stream only confirmed verified custody (do not collapse unknown into missing). `dispose` maps to Files.remove with current exact object reference, expected revision, independent Legal Compliance hold/retention qualification and Privacy disposition instruction; receipt stages map individually to CopyStatus. Confirmed live removal is not confirmed global erasure; backup/replica/cache/grant and independent snapshot exposure are distinct. Query disposalStatus/operationStatus until qualified actual effects are reconciled. Retain unresolved or blocked stages.
-
-Privacy retention projection: only verified complete current RetentionDecision for exact target and action, validUntil, effective time, qualification refs, hold list and earliest/latest bounds permits the source to build Storage DisposalInstruction. Non-dispose, held, conflicting or missing coverage maps hold/unknown, not clear. Use source-authorised instruction with immutable revision/reference, earliest lawful disposition and deleteBy only when supported by qualification; no invented legal period. Validate currentness by source revision/reference, never by browser input. If a failed source commit requires release, the same disposal qualification applies; source tracks claim operation until release receipt confirms effects. No reverse dependency from Storage to Privacy.
-
-
-## Policy custodian coordination (compatibility 1)
-
-Policy is a source owner selected through SourceOwnerPort; it is not a personal-data broker or a Privacy runtime dependency. The following target projection is additive and is supplied by the owning Policy service/adapter; Privacy dispatches the exact qualified task, does not implement Policy's mutation.
-
-~~~ts
-import type { CustodialInstruction, Disposition as PolicyDisposition, Ref as PolicyRef,
-  PolicyService, Result } from '@nuxt-layers/policy'
-export interface PolicyCustodian<C> {
-  applyCustodialInstruction(c:C,input:CustodialInstruction):Promise<Result<PolicyDisposition>>
-}
-~~~
-
-Use authenticated Privacy workload context, actual source task revision, policy.custodian:manage and independently current controller/issuer authority for the exact record/revision. Map task reference and revision to instructionId (stable opaque identity, not a newly generated ID on retry), issuer to Privacy's scoped source ref, issuerEvidence to current approved task/evidence reference, basis to qualified disposition or rights decision, expiry to its independently verified validity, policyId/revision and exact scope from the registered source coverage. Map restriction/release only to restrict/release with the exact earlier instruction for release; rectification uses correct with an owner-authorised complete replacement draft, export uses export with scope and qualified disclosure, archive/erase only with explicit applicable retention authority and current legal preservation constraints. A request for review or retain does not instruct erasure; unsupported actions remain explicitly refused. Policy's correction creates an inactive revision and never rewrites history. Hold/release_hold is reserved for separately qualified legal authority, not inferred from a Privacy task. No raw assessment, request narrative, fact values or proof payload in identifiers. Map receipt to Privacy SourceOwnerPort outcome and recordReceipt: applied only after Policy confirms the exact instructed change (or protected export custody, not delivery); restricted maps restricted; refused maps refused; unknown maps unknown; retain exact Policy receipt and task revision. No effect on task acknowledgement alone, no implied complete case or erasure of other copies. A failed/replayed command reconciles same instruction and target under current authority. Privacy's own request eligibility, scope and controller accountability remain its responsibility; Policy checks its own authority and current local restrictions, plus the Legal Compliance admission fence for irreversible disposition as required by the approved legal hold design.
-
-## Scheduler target interoperation (version 1)
-
-The general PrivacyService resolveDisclosure(c,DecisionInput) and resolveRetention(c,RetentionInput) are the provider-owned operations for Scheduler's applicable protected disclosures and disposition. Use the actual Scheduler resource and subject (including installation scope only when genuinely installation-owned), verified controller and actor, explicit purpose/action, classification categories, recipient/destination where applicable, exact source revision and qualified instant. Privacy owns activity, category and policy registration (Scheduler declares its event/record categories); no default permission from a scheduler work item. Only verified complete current allowed categories and exact actions may be projected to permitted; restricted acts may expose only explicitly permitted fields, and consent-required/denied/unknown refuse. Retention must qualify the exact subject, trigger and record category, timing and holds; retain or any hold blocks removal, erase/de-identify/restrict applies only to the specific instructed action and current evidence. Unknown/stale or omitted qualification holds. Neither privacy decision grants IAM access or legal permission.
-
-PrivacySchedulePort.register uses Scheduler's general registerSchedule with owner privacy, registrationKey = key, verified scope, registered handler and source ref at current revision, intervalSeconds * 1000 and a qualified fixed anchor; no guessed tenant. Exact occurrence identity and fence passed to Privacy's bounded owner handler; source rechecks eligibility, deadlines and held tasks. Only committed matching Scheduler receipt resolves ExternalResult positively; unknown retains original identity. Operator-driven mode remains independent. No reverse package dependency. Retain existing legacy facets.
-
-### Versioned protected custody alternative
-
-Select the Storage-provider-owned PrivacyBinding.PrivacyStoragePort in Files compatibility 2 as the additive replacement for the legacy PrivacyStoragePort for v2 composition. Type-only binding: `type PrivacyStoragePortV2 = import('@nuxt-layers/storage/contracts').PrivacyBinding.PrivacyStoragePort`. Placement additionally supplies exact contentType and byteLength; the digest is the immutable release manifest digest for the delivered bytes. Disposition returns verified {operation,copies}; dispositionStatus(c,operation) reads the same qualified stages, without a new effect. Prior legacy signatures remain unchanged. ExternalResult verified is a verified observation, not an automatic committed domain outcome; unknown/refused/unavailable never establishes custody. When no operation reference was received, repeat only the same source key and request under current authority to retrieve/reconcile original intent. Verify source and Storage facts before marking source release ready, and record copy stage exposure separately. Composition selects v2 or legacy explicitly, never an unchecked downgrade.
-
-### Explicit versioned registration binding
-The existing minimal PrivacySchedulePort remains compatible. For the general Scheduler provider use its additive PrivacyBinding.PrivacySchedulePort target with `register(c:Authority,x:{key:string;source:SourceRef;start:Instant;intervalSeconds:number;handler:'privacy.due-work'|'privacy.deadline-risk';handlerVersion:1}):Promise<ExternalResult<SourceRef>>`. The owner supplies actual immutable source reference/revision, qualified fixed start and exact identity from the selected declaration; no host fabricated source. The minimal legacy adapter derives those fields only from the same verified declaration, otherwise refuses. Preserve due-work ≤300 seconds and deadline-risk ≤3600 seconds; respect Scheduler minimum interval. Reconcile original operation after an unknown result.

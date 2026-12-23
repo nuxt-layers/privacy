@@ -48,8 +48,7 @@
     },
     {
       "capability": "IAMIntegration",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "1",
       "optional": false,
       "interfaces": [
         "caller-resolution",
@@ -108,8 +107,7 @@
     },
     {
       "capability": "Workflow",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "approval-outcome",
@@ -128,8 +126,7 @@
     },
     {
       "capability": "Notifications",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "notice-intake"
@@ -156,8 +153,7 @@
     },
     {
       "capability": "Observability",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "signal-intake"
@@ -165,7 +161,7 @@
       "purpose": "Minimised operational signals."
     },
     {
-      "capability": "ThemeManagement",
+      "capability": "SemanticPresentationTheme",
       "contractVersion": "1",
       "optional": true,
       "interfaces": [
@@ -175,8 +171,7 @@
     },
     {
       "capability": "UI",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "component-library"
@@ -185,7 +180,7 @@
     },
     {
       "capability": "Mailer",
-      "contractVersion": "1",
+      "contractVersion": "2",
       "optional": true,
       "interfaces": [
         "mail-dispatch"
@@ -194,7 +189,7 @@
     },
     {
       "capability": "StorageService",
-      "contractVersion": "1",
+      "contractVersion": "2",
       "optional": true,
       "interfaces": [
         "file-delivery",
