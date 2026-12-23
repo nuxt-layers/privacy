@@ -87,23 +87,23 @@ The governing architecture resources catalogue maintains authoritative legal, te
 | ISO/IEC 27001:2022, NIST SP 800-53 Rev. 5, ISO 31700-1:2023 and NIST Privacy Framework | Informative controls and privacy design | [Architecture RESOURCES.md](https://github.com/nuxt-layers/architecture/blob/master/RESOURCES.md) |
 | Nuxt, Vue, TypeScript, PostgreSQL | Informative framework and resource documentation; versions in toolchain and infrastructure requirements | [Architecture RESOURCES.md](https://github.com/nuxt-layers/architecture/blob/master/RESOURCES.md) |
 
-## Coordinated target-contract proposals
+## Coordinated target-contract adoption
 
-The accepted default-branch references above remain normative until adoption. The following candidate revisions are the reviewed target handover for Privacy #2; they are pinned solely to identify the coordinated proposed changes and do not imply approval, release or runtime acceptance.
+Accepted default-branch references above remain normative. The following links identify the exact reviewed publication commits, or the pending target revision where owner adoption is outstanding. This is documentation provenance, not package release, implementation acceptance or deployment evidence. Theme Manager #50 awaits the required `quality` status check; Storage #19 and Policy #2 await their own coordinated prerequisite publication. A pending target can guide independent mocks, but does not authorise production use.
 
-| Owner | Pull request | Reconciled candidate contract |
+| Owner | Pull request | Adoption status and reconciled source |
 |---|---|---|
-| Architecture | [#216](https://github.com/nuxt-layers/architecture/pull/216) | [Privacy conceptual record](https://github.com/nuxt-layers/architecture/blob/133136dab785f856f6a411b9233233d6a1d3d1d2/docs/capabilities/privacy/capability-record.md) |
-| legal-compliance | [#3](https://github.com/nuxt-layers/legal-compliance/pull/3) | [CONTRACT.md](https://github.com/nuxt-layers/legal-compliance/blob/1fcfedb4f1644218e381ca06c98b0c296e6959cd/CONTRACT.md) |
-| iam-integration | [#34](https://github.com/nuxt-layers/iam-integration/pull/34) | [CONTRACT.md](https://github.com/nuxt-layers/iam-integration/blob/c8f0789dac760944553ae35974d43059f8997aff/CONTRACT.md) |
-| publisher | [#39](https://github.com/nuxt-layers/publisher/pull/39) | [CONTRACT.md](https://github.com/nuxt-layers/publisher/blob/8c27394b40b1e5516da60c4f91aa4bbd9b6b7162/CONTRACT.md) |
-| workflow | [#1](https://github.com/nuxt-layers/workflow/pull/1) | [CONTRACT.md](https://github.com/nuxt-layers/workflow/blob/2b48c62a3745d4d87e0cc8779c3daf05b38b4852/CONTRACT.md) |
-| scheduler | [#4](https://github.com/nuxt-layers/scheduler/pull/4) | [CONTRACT.md](https://github.com/nuxt-layers/scheduler/blob/ae2e7111e42440bb9f4f1f97bf47816f69952ca6/CONTRACT.md) |
-| notifications | [#1](https://github.com/nuxt-layers/notifications/pull/1) | [CONTRACT.md](https://github.com/nuxt-layers/notifications/blob/689ff9d4c65d01fe6fd260929ec2586e4e5281a6/CONTRACT.md) |
-| integrations | [#2](https://github.com/nuxt-layers/integrations/pull/2) | [CONTRACT.md](https://github.com/nuxt-layers/integrations/blob/2ac43bdf2d721505bf71a157591a4ba886e91a72/CONTRACT.md) |
-| storage | [#19](https://github.com/nuxt-layers/storage/pull/19) | [CONTRACT.md](https://github.com/nuxt-layers/storage/blob/c7acc309855cf783b30979fe4a24d503a94ec84a/CONTRACT.md) |
-| mailer | [#2](https://github.com/nuxt-layers/mailer/pull/2) | [CONTRACT.md](https://github.com/nuxt-layers/mailer/blob/1a4644b5e58a7ca8c80e9da03d845b31b292cfb9/CONTRACT.md) |
-| observability | [#1](https://github.com/nuxt-layers/observability/pull/1) | [CONTRACT.md](https://github.com/nuxt-layers/observability/blob/4de39989119c25a8c64037c178855127794f8a07/CONTRACT.md) |
-| theme-manager | [#50](https://github.com/nuxt-layers/theme-manager/pull/50) | [CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/752f2f2aa70f702269f14514d43922a9b1c66710/CONTRACT.md) |
-| ui | [#14](https://github.com/nuxt-layers/ui/pull/14) | [CONTRACT.md](https://github.com/nuxt-layers/ui/blob/4c5ce0ffda286e5c22aae6ec0e9ceed06433eb7b/CONTRACT.md) |
-| policy | [#2](https://github.com/nuxt-layers/policy/pull/2) | [CONTRACT.md](https://github.com/nuxt-layers/policy/blob/0c7b5852c94fde7cd211eb88dcacbc2f58c4d42591e0e3a08545b616ba4554ed/CONTRACT.md) — conditional source custodian only |
+| architecture | [#216](https://github.com/nuxt-layers/architecture/pull/216) | Merged — [Privacy conceptual record](https://github.com/nuxt-layers/architecture/blob/fd5f577694e00ac68c981c04dfa6de5e2dceb9bb/docs/capabilities/privacy/capability-record.md) |
+| legal-compliance | [#3](https://github.com/nuxt-layers/legal-compliance/pull/3) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/legal-compliance/blob/6cafa29e4119e5b20906d254cf909cb6b01a5c85/CONTRACT.md) |
+| iam-integration | [#34](https://github.com/nuxt-layers/iam-integration/pull/34) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/iam-integration/blob/666f784ab92f0b300f71f1a092333e403f45a37b/CONTRACT.md) |
+| publisher | [#39](https://github.com/nuxt-layers/publisher/pull/39) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/publisher/blob/3614298c8c95d376626565b3e521cfa5fbd36589/CONTRACT.md) |
+| workflow | [#1](https://github.com/nuxt-layers/workflow/pull/1) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/workflow/blob/089a4d075ecb7a602424478f7f5e863d39f0abce/CONTRACT.md) |
+| scheduler | [#4](https://github.com/nuxt-layers/scheduler/pull/4) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/scheduler/blob/6fdab8ab9358d27ce79b95910d1a029bcf89f337/CONTRACT.md) |
+| notifications | [#1](https://github.com/nuxt-layers/notifications/pull/1) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/notifications/blob/cf7b992bcedc0bee69625314eefbcefd53c67208/CONTRACT.md) |
+| integrations | [#2](https://github.com/nuxt-layers/integrations/pull/2) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/integrations/blob/5f1ff5fabaf8bf37da7c778a80fca695dd8014b1/CONTRACT.md) |
+| storage | [#19](https://github.com/nuxt-layers/storage/pull/19) | Pending — [CONTRACT.md](https://github.com/nuxt-layers/storage/blob/6759cfe4e167fffcf9711ce0b349d09568433f03/CONTRACT.md) |
+| mailer | [#2](https://github.com/nuxt-layers/mailer/pull/2) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/mailer/blob/35a237841bf57a07fc784c70c18a13edbd3fdb5f/CONTRACT.md) |
+| observability | [#1](https://github.com/nuxt-layers/observability/pull/1) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/observability/blob/768a6525238c071642f1586bf3625da088830cb8/CONTRACT.md) |
+| theme-manager | [#50](https://github.com/nuxt-layers/theme-manager/pull/50) | Pending — [CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/752f2f2aa70f702269f14514d43922a9b1c66710/CONTRACT.md) |
+| ui | [#14](https://github.com/nuxt-layers/ui/pull/14) | Merged — [CONTRACT.md](https://github.com/nuxt-layers/ui/blob/3855d57701297734359c35ec94e9e8b8e4d1467d/CONTRACT.md) |
+| policy | [#2](https://github.com/nuxt-layers/policy/pull/2) | Pending — [CONTRACT.md](https://github.com/nuxt-layers/policy/blob/aa772b2f9f05d7149dd664a1b63993c431de239da55508621caa541c66725500/CONTRACT.md) — conditional source custodian only |
