@@ -904,3 +904,39 @@ Independent mocks implement the service, work and both compatibility projections
 | PRIV-08 governance | Independent Audit custody and safe diagnostics, no lost accepted intake/withdrawal, exact permissions, negative direct-invocation tests and restore gates. |
 
 The detailed G2–G4 conditions in §7 are normative acceptance criteria for the eventual implementation and consumer evidence. Verify complete type/HTTP/permission mapping, declared resource and provider modes, consistency under failure/deadline/concurrency and test doubles independently; no execution or acceptance is represented by this target contract.
+
+
+## Process source cooperation facet (target compatibility 1)
+
+These are additive, server-only, compatibility-1 target projections of this owner's existing public service, not a replacement contract, new runtime dependency on Process, new HTTP route, new permission, alternative owner, or claim of implementation. The source's context and reference types are structural projections; a recipient validates them, does not trust request values or widen scope. The source event identifies the registered workload and current actor/authority independently; authenticate the invoking workload, re-establish current authority, deadline and purpose, validate the exact source, subject, scope, revision and allowed operation using owner-public bindings. Source Scope remains the actual source scope; provider-owned references use their actual context and a separately qualified association to the source; do not fabricate a tenant/group, elevate personal use to installation, or assume scope from identity, a UUID, role, membership or reference. Tenant-wide uses the exact independently verified tenant and authority anchor only; personal uses the permanent group and its actual tenant or null. An optional mode unsupported in the actual scope refuses; mandatory unavailable operations fail closed. Scope, revision, observedAt, validUntil and provenance on verified query results reflect independently qualified current facts; partial, stale, denied or unrepresentable facts do not become confirmed. Safe codes only; no sensitive data or protected existence in refusal. Command UUID is stable, exact input and source fingerprint; same identity and content reconciles original result, conflicting identity refuses, unknown is reconciled before any repeat. Provider implementation owns this projection and native mapping; host only supplies composed owner projection, never access, retry, data or business mappings.
+
+The following projection is supplied by the owner through its composed service, retaining the native target's operations and behaviour.
+
+```ts
+export type ProcessSourceScope =
+  | { installationId: string; kind: 'installation' }
+  | { installationId: string; kind: 'tenant'; tenantId: string }
+  | { installationId: string; kind: 'group'; tenantId: string; groupId: string }
+  | { installationId: string; kind: 'personal'; tenantId: string | null; groupId: string }
+export type ProcessSourceRef = { owner: string; type: string; id: string; scope: ProcessSourceScope; revision?: string }
+export type ProcessBindingCall<E> = { event: E; scope: ProcessSourceScope; purpose: string; correlationId: string; deadline: string; signal?: AbortSignal }
+export type ProcessQualification<T> =
+  | { status: 'verified'; value: T; scope: ProcessSourceScope; source: ProcessSourceRef; revision: string; observedAt: string; validUntil: string }
+  | { status: 'refused' | 'unavailable' | 'unknown'; code: string }
+export type ProcessBindingCommand = { commandId: string; expectedRevision?: string; source: ProcessSourceRef }
+export type ProcessBindingReceipt<T> =
+  | { status: 'committed'; value: T; receipt: ProcessSourceRef; revision: string }
+  | { status: 'pending' | 'unknown'; reconciliation: ProcessSourceRef; code: string }
+  | { status: 'refused'; code: string }
+export type ProcessPrivacyDecision = { outcome: 'allowed'|'restricted'|'consent-required'|'denied'|'unknown'; categories: readonly string[]; conditions: readonly ProcessSourceRef[] }
+export type ProcessRetention = { disposition: 'review'|'retain'|'restrict'|'anonymise'|'erase'|'unknown'; holds: readonly ProcessSourceRef[]; earliest?: string; latest?: string }
+export type ProcessDispositionInstruction = { instruction: ProcessSourceRef; target: ProcessSourceRef; action: 'preserve'|'restrict'|'correct'|'anonymise'|'erase'; correction?: { field: string; value: string|number|boolean|null }; holds: readonly ProcessSourceRef[]; notBefore?: string }
+export interface ProcessPrivacyFacet<E> {
+  disclosure(c: ProcessBindingCall<E>, i: { resource: ProcessSourceRef; activity: ProcessSourceRef; operation: string; categories: readonly string[]; subject?: ProcessSourceRef; recipient?: ProcessSourceRef; at: string }): Promise<ProcessQualification<ProcessPrivacyDecision>>
+  retention(c: ProcessBindingCall<E>, i: { resource: ProcessSourceRef; activity: ProcessSourceRef; category: string; trigger: ProcessSourceRef; subject: ProcessSourceRef; at: string }): Promise<ProcessQualification<ProcessRetention>>
+  qualifyDisposition(c: ProcessBindingCall<E>, i: { instruction: ProcessSourceRef; target: ProcessSourceRef }): Promise<ProcessQualification<ProcessDispositionInstruction>>
+  acknowledgeDisposition(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { instruction: ProcessSourceRef; target: ProcessSourceRef; state: 'preserved'|'restricted'|'corrected'|'anonymised'|'erased'|'held'|'pending'|'refused'|'unknown' }): Promise<ProcessBindingReceipt<{ instruction: ProcessSourceRef; target: ProcessSourceRef }>>
+}
+```
+
+Project resolveDisclosure/resolveRetention and verified rights/disposition source-owner coordination. Resolve the actual authorised controller and applicable activity independently, preserve Process target scope, including personal installation, with qualified controller association. Do not infer consent from permission or legal basis from retention defaults. Complete current coverage and holds required; unknown/partial restricts disclosure and blocks disposal. Qualify exact instruction, purpose, target revision, permitted field correction and holding state; verify legal and procedural reservations before irreversible effect. Process owns enforcement of its records; Privacy records actual outcome separately, never claims erasure merely from dispatch. File custody is separately qualified by Storage. No duplicate Privacy rules or new general disposition service.
